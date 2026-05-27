@@ -1,0 +1,223 @@
+
+
+{% extends "base.html" %} {% load static %} {% comment "" %}
+========================== L'UTILISATEUR ENTRE SES INFORMATIONS ET PASSE LA
+COMMANDE ============ {% endcomment %} {% block content %}
+
+<br />
+<div class="row">
+  <div class="col-lg-6">
+    <div class="box-element" id="form-wrapper">
+      <form action="" id="form">
+        <div id="user-info">
+          <p>Informations Personnelles:</p>
+          <div class="form-field">
+            <input
+              type="text"
+              class="form-control"
+              name="name"
+              placeholder="Nom..."
+              required
+            />
+          </div>
+          <div class="form-field">
+            <input
+              type="text"
+              class="form-control"
+              name="username"
+              placeholder="Prénom..."
+              required
+            />
+          </div>
+          <div class="form-field">
+            <input
+              type="text"
+              class="form-control"
+              name="email"
+              placeholder="Tel..."
+              required
+            />
+          </div>
+          <div class="form-field">
+            <input
+              type="email"
+              class="form-control"
+              name="email"
+              placeholder="Email..."
+              required
+            />
+          </div>
+        </div>
+        <!-- La section shipping-info s'affiche seulement si il y a des produits physiques -->
+        <div id="shipping-info">
+          <hr />
+          <p>Informations d'Expédition:</p>
+          <div class="form-field">
+            <input
+              type="text"
+              class="form-control"
+              name="address"
+              placeholder="address..."
+              required
+            />
+          </div>
+          <div class="form-field">
+            <input
+              type="text"
+              class="form-control"
+              name="city"
+              placeholder="Ville..."
+              required
+            />
+          </div>
+          <div class="form-field">
+            <input
+              type="text"
+              class="form-control"
+              name="state"
+              placeholder="Pays..."
+              required
+            />
+          </div>
+          <div class="form-field">
+            <input
+              type="text"
+              class="form-control"
+              name="zipcode"
+              placeholder="Zip code..."
+              required
+            />
+          </div>
+        </div>
+        <hr />
+        <input
+          id="form-button"
+          class="btn w-100 btn-success btn-block"
+          type="submit"
+          value="Continuer"
+        />
+      </form>
+    </div>
+    <div class="box-element hidden" id="payment-info">
+      <small> Option Paypal </small>
+      <button class="btn w-100 btn-success btn-block" id="make-payment">
+        Effectuer le payement
+      </button>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="box-element">
+      <a class="btn btn-outline-dark" href="{% url 'shop:panier' %}"
+        >&#x2190; Retour au panier
+      </a>
+      <hr />
+      <h3>Recapitulatif de la commande</h3>
+      <hr />
+      {% for article in articles %}
+      <div class="panier-row">
+        <div style="flex: 2">
+          <img class="row-image" src="{{article.produit.image.url}}" alt="" />
+        </div>
+        <div style="flex: 2">{{article.produit.name}}</div>
+        <div style="flex: 1">${{article.produit.price|floatformat:2}}</div>
+        <div style="flex: 1">{{article.quantite}}</div>
+      </div>
+      {% endfor %}
+      <h5>Articles: {{commande.get_panier_article}}</h5>
+      <h5>Total: ${{commande.get_panier_total|floatformat:2}}</h5>
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript">
+  var total = parseFloat("{{commande.get_panier_total}}"); // pour avoir le total de la commande
+  var produitPhysique = "{{commande.produit_physique}}"; // on récupère la valeur de produit_physique à partir de la commande et on la stocke dans une variable JavaScript
+  if (produitPhysique == "False") {
+    // si le produit n'est pas physique, on cache les informations d'expédition
+    document.getElementById("shipping-info").innerHTML = ""; // on vide le contenu de la section d'expédition
+  }
+
+  if (user != "AnonymousUser") {
+    // si l'utilisateur est connecté, on peut pré-remplir les informations personnelles à partir de son profil(Ne plus lui demander ses informations personnelles).
+    document.getElementById("user-info").innerHTML = ""; // on vide le contenu de la section des informations personnelles pour y ajouter les données de l'utilisateur connecté
+  }
+
+  if (produitPhysique == "False" && user != "AnonymousUser") {
+    // si le produit n'est pas physique et que l'utilisateur est connecté, on peut directement afficher les informations de paiement sans afficher le formulaire d'informations personnelles et d'expédition
+    document.getElementById("form-wrapper").classList.add("hidden"); // on cache le formulaire d'informations personnelles et d'expédition
+    document.getElementById("payment-info").classList.remove("hidden"); // on affiche les informations de paiement directement
+  }
+
+  var form = document.getElementById("form"); // on récupère le formulaire à partir de son id pour lui ajouter un événement de soumission
+
+  form.addEventListener("submit", function (e) {
+    // on écoute l'événement de soumission du formulaire
+    e.preventDefault(); // la page ne se recharge pas
+    console.log("données en cours ...");
+    document.getElementById("form-button").classList.add("hidden"); // on cache le bouton de soumission du formulaire pour éviter les soumissions multiples
+    document.getElementById("payment-info").classList.remove("hidden"); // on affiche les informations de paiement après la soumission du formulaire
+  });
+
+  document
+    .getElementById("make-payment")
+    .addEventListener("click", function () {
+      // on écoute l'événement de clic sur le bouton de paiement
+      submitFormData(); // Appelle de la fonction au clic
+    });
+
+  function submitFormData() {
+    console.log("submitFormData appelée");
+    var userFormData = {
+      name: null,
+      username: null,
+      phone: null,
+      email: null,
+      total: total,
+    };
+    var shippingUserInfo = {
+      address: null,
+      city: null,
+      state: null,
+      zipcode: null,
+    };
+    if (produitPhysique != "False") {
+      shippingUserInfo.address = form.address.value;
+      shippingUserInfo.city = form.city.value;
+      shippingUserInfo.state = form.state.value;
+      shippingUserInfo.zipcode = form.zipcode.value;
+    }
+    if (user == "anonymousUser") {
+      userFormData.name = form.name.value;
+      userFormData.username = form.username.value;
+      userFormData.phone = form.phone.value;
+      userFormData.email = form.email.value;
+    }
+  }
+
+  // Nous allons mettrons sur pied une autre methode fecth pour envoyer les donnees a la fonction traitement commande
+  //toujours dans le fichier commande
+
+var url = "/traitement_commande/";
+  fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrftoken,
+    },
+    body: JSON.stringify({ form: userFormData, shipping: shippingUserInfo }),
+  })
+    .then((response) => {
+      return response.json();
+    })
+    .then((data) => {
+      console.log("data", data);
+      alert("traitement commande termine");
+      window.location.href = "/shop/";
+    }); 
+
+</script>
+
+
+
+{% endblock content %}
