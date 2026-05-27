@@ -1,0 +1,25 @@
+{% extends 'utilisateurs/base.html' %}
+
+
+{% block content %}
+
+<style>
+.div{
+    display: flex;
+    justify-content: center;
+   
+
+}
+</style>
+
+<div class="container-fluid">
+    <h1 style="text-align: center; color: red">Page de modification des utilisateurs</h1>
+
+<form action="." method="post">
+    {% csrf_token %}
+
+    {{form.as_p}}
+    <button type="submit" class="btn btn-primary">Modifier</button>
+</div>
+    
+{% endblock %}

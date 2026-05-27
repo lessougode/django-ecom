@@ -1,0 +1,18 @@
+<!-- Pour lister les utilisateurs avec un bouton supprimer -->
+
+{% extends "utilisateurs/base.html" %}
+
+{% block content %}
+<p><a href="{% url 'utilisateurs:users_create'%}" class="btn btn-info">Création</a></p>
+    {% for user in object_list %}
+    <tr>
+        <td>{{ user.nom_user }}</td>
+        <td>{{ user.prenoms_user }}</td>
+        <td>
+            <p><a href="{% url 'utilisateurs:users_detail' user.pk %}" class="btn btn-info">Détail</a></p>
+            <p><a href="{% url 'utilisateurs:users_update' user.pk %}" class="btn btn-warning">Modifier</a></p>
+            <p><a href="{% url 'utilisateurs:users_delete' user.pk %}" class="btn btn-danger">Supprimer</a></p>
+        </td>
+    </tr>
+{% endfor %}
+{% endblock content %}

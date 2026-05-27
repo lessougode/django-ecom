@@ -1,0 +1,19 @@
+
+{% extends "utilisateurs/base.html" %}
+
+{% block content %}
+
+<div class="card-boyd">
+    <div class="card-name">
+        <h1>LES DETAILS D'UN UTILISATEUR</h1>
+    </div>
+    <div class="container-fluid">
+        <p>NOM:{{object.nom_user}}</p>
+<p>PRENOMS:{{object.prenoms_user}}</p>
+<p>MATRICULE:{{object.matricule_user}}</p>
+<p>DESCRIPTION:{{object.description_user}}</p>
+    </div>
+    <p><a href="{% url 'utilisateurs:users_list'%}" class="btn btn-info">Liste</a></p>
+</div>
+
+{% endblock content %}
